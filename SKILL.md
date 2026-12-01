@@ -240,6 +240,14 @@ ordering for outfield players; it is not the starting eleven.
 `scoring_multipliers` scales the share of a projection attributable to that
 stat. It is approximate - see limitations.
 
+`substitute_factor` (GW11 "Make the Call", 3) multiplies a player's points in
+a match he comes on as a substitute. The chance of coming off the bench is
+`sub_probability()` in `fpl_solve.py` - fitted on GW6-10, calibrated, numbers
+above `SUB_RECENCY_DECAY`. `fpl_ceiling.py` widens its pool to regular subs
+(`SUB_POOL_MIN`) and draws start / sub / no-show per trial. In GW11 a 70%
+super-sub was worth about +2 on average, so the twist did not change the squad
+by either ranking. Score it after GW11: did any league rival's sub haul?
+
 ## Timing: there is no single deadline
 
 Challenge does not lock the whole team at once. Players lock **individually when

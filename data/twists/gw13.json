@@ -1,0 +1,14 @@
+{
+  "event": 13,
+  "name": "Dribbling",
+  "description": "+1 point for every successful dribble and a one-off +5 points for 3 or more successful dribbles. One player per club, six players, unlimited budget.",
+  "player_multipliers": [],
+  "scoring_multipliers": {},
+  "scoring_overrides": {
+    "dribbles": 1,
+    "dribbles_3plus": 5
+  },
+  "_scoring_note": "On top of normal scoring, same for every position. The +5 is once per match, not per dribble beyond 3. Modelled from this season's successful dribbles per 90 - see DRIBBLE_PRIOR_MATCHES in fpl_solve.py. fpl_ceiling does not simulate dribbles; its calibration folds them into each player's mean, so it understates how lumpy heavy dribblers are.",
+  "source": "Rule as stated by James in chat, 2026-12-01: +1 point for every successful dribble, a one-off +5 for 3 or more, one player per club, unlimited budget. API: event 13 released, squad_team_limit 1, total_spend 9999, overrides.scoring empty; 'dribbles' is the Challenge stat 'Successful dribbles'.",
+  "verified_on": "2026-12-01"
+}

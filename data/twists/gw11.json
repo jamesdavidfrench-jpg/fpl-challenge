@@ -1,0 +1,11 @@
+{
+  "event": 11,
+  "name": "Make the Call",
+  "description": "Players who come on as a substitute earn triple points. One player per club, six players, unlimited budget.",
+  "player_multipliers": [],
+  "scoring_multipliers": {},
+  "substitute_factor": 3,
+  "_scoring_note": "Applies to the match a player comes on in, not to starters. Modelled as chance off the bench (sub_probability in fpl_solve.py) times one sub appearance's points (SUB_MINUTES of rates, short-play point, no clean sheet), with the extra two-thirds added on top of the base projection. Assumed to stack with the captain's double, since the source does not say otherwise.",
+  "source": "https://fplchallenge.premierleague.com/ home page, read 2026-11-13: \"Gameweek 11 Challenge - Make the Call - Players who come on as a substitute earn triple points. One player per club. Unlimited budget.\" Part of a Gameweek 11-13 'Football Manager' series. The API confirms the club limit: event 11 overrides.rules.squad_team_limit = 1, released = true, overrides.scoring empty.",
+  "verified_on": "2026-11-13"
+}

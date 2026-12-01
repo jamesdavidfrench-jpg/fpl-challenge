@@ -201,6 +201,9 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
     concede_pts = {S.POS_ID[k]: v for k, v in (scoring.get("goals_conceded") or {}).items()}
     dc_pts = {S.POS_ID[k]: v for k, v in (scoring.get("defensive_contribution") or {}).items()}
 
+    # GW11's "Make the Call" triples a substitute's points, so the players worth
+    # simulating include the ones who come off the bench, not only the eleven.
+    sub_factor = (twist or {}).get("substitute_factor") or 1
     pool = []
     for p in data["players"]:
         if p["team"] not in target_teams:
@@ -210,8 +213,9 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
             continue
         # Only the expected eleven. A ceiling squad still has to be made of
         # players who are on the pitch - see SKILL.md, where not predicting who
-        # starts was 86% of GW1's whole error.
-        if p["code"] not in xi:
+        # starts was 86% of GW1's whole error. In a substitutes week, a
+        # regular substitute is on the pitch too.
+        if p["code"] not in xi and not (sub_factor != 1 and proj.get("sub_prob", 0) >= SUB_POOL_MIN):
             continue
         games = by_team.get(p["team_id"], [])
         if len(games) != 1:
@@ -264,7 +268,27 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
             "appearance": scoring.get("long_play", 2),
             "save_pts": scoring.get("saves", 1),
         })
+        if sub_factor != 1:
+            # Split playing time into a start and a sub appearance. The sub
+            # draw is independent of the team's goal draw - it loses the
+            # correlation with team-mates, which matters little at 18 minutes.
+            ps = proj.get("sub_prob", 0.0)
+            share = S.SUB_MINUTES / 90.0
+            row = pool[-1]
+            row["sub_prob"] = ps
+            row["play_prob"] = max(0.0, rates["minutes_share"] - ps * share)
+            row["sub_factor"] = sub_factor
+            row["sub_goal_rate"] = rates["goals"] * atk * share
+            row["sub_assist_rate"] = rates["assists"] * atk * share
+            row["sub_bonus_mean"] = rates["bonus"] * share
+            row["short_play"] = scoring.get("short_play", 1)
     return pool
+
+
+# Bench players below this chance of coming on are left out of a substitutes
+# week's pool. 0.25 is above the league-wide rate (0.155), so it keeps players
+# who are used off the bench on purpose rather than by accident.
+SUB_POOL_MIN = 0.25
 
 
 def _bonus_plan(pl):
@@ -428,8 +452,23 @@ def simulate(pool, trials, seed=7):
             winner = scorers[tid][conceded] if goals_for[tid] > conceded else None
             for i in by_team[tid]:
                 pl = pool[i]
-                if rng.random() >= pl["play_prob"] or rng.random() >= pl["availability"]:
+                if rng.random() >= pl["availability"]:
                     out[i][t] = 0.0
+                    continue
+                u = rng.random()
+                if u >= pl["play_prob"]:
+                    if pl.get("sub_prob") and u < pl["play_prob"] + pl["sub_prob"]:
+                        g = _poisson(rng, pl["sub_goal_rate"])
+                        a = _poisson(rng, pl["sub_assist_rate"])
+                        pts = pl["short_play"] + g * pl["goal_pts"] + a * pl["assist_pts"]
+                        if g or a:
+                            # Bonus on a sub's return, paid so its mean matches.
+                            p_ret = 1.0 - math.exp(-(pl["sub_goal_rate"] + pl["sub_assist_rate"]))
+                            if p_ret > 0:
+                                pts += min(MAX_BONUS, pl["sub_bonus_mean"] / p_ret)
+                        out[i][t] = pts * pl["sub_factor"] * pl["multiplier"]
+                    else:
+                        out[i][t] = 0.0
                     continue
                 pts = pl["appearance"]
                 pts += scored[i] * pl["goal_pts"]

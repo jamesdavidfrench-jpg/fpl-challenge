@@ -223,6 +223,64 @@ def obox_points_per_90(p, obox):
     return rate * obox["per_attempt"]
 
 
+# Dribbling, for twists that pay for it (GW13: +1 per successful dribble and
+# a one-off +5 for 3 or more in a match). Same shape as the long-range model:
+# each player's dribbles per 90 this season, pulled towards his position's
+# rate with DRIBBLE_PRIOR_MATCHES matches' weight. The chance of 3+ uses a
+# negative binomial with size DRIBBLE_NB_SIZE, because match counts are
+# lumpier than Poisson and Poisson under-counts the 3+ matches.
+#
+# Fitted 2026-12-01 by predicting each player's dribbles in every 60-minute
+# match of GW6-12 from the weeks before it (1,432 matches). Matches with 3+:
+#   K   Poisson   NB size 6   NB size 3      actual
+#   1      73         78          82            76
+#   3      62         69          75            76
+#   5      57         65          71            76
+# K = 3 had the lowest squared error on twist points (3.12-3.13 against 3.16+
+# for K = 1 and 3.18+ for K = 5), and with size 3 it predicted 1,224 twist
+# points against 1,201 actual. The weekly live files carry the stat in full:
+# they sum to 1,722 against a season total of 1,723.
+DRIBBLE_PRIOR_MATCHES = 3
+DRIBBLE_NB_SIZE = 3
+
+
+def dribble_model(data, scoring):
+    """Position dribble rates, or None when the twist pays nothing for them."""
+    per = scoring.get("dribbles") or 0
+    bonus = scoring.get("dribbles_3plus") or 0
+    if not (per or bonus):
+        return None
+    dr, mins = {}, {}
+    for p in data["players"]:
+        pos = p["position"]
+        dr[pos] = dr.get(pos, 0) + (p.get("dribbles") or 0)
+        mins[pos] = mins.get(pos, 0) + (p.get("minutes") or 0)
+    return {"pos_rate": {k: (dr[k] / mins[k] * 90 if mins.get(k) else 0.0) for k in dr},
+            "per": per, "bonus": bonus}
+
+
+def _nb_at_least_3(lam, r):
+    if lam <= 0:
+        return 0.0
+    q = r / (r + lam)
+    p0 = q ** r
+    p1 = p0 * r * (1 - q)
+    p2 = p1 * (r + 1) / 2 * (1 - q)
+    return max(0.0, 1 - p0 - p1 - p2)
+
+
+def dribble_rate_per_90(p, drib):
+    prior = drib["pos_rate"].get(p["position"], 0.0)
+    m90 = (p.get("minutes") or 0) / 90
+    return ((p.get("dribbles") or 0) + DRIBBLE_PRIOR_MATCHES * prior) / (m90 + DRIBBLE_PRIOR_MATCHES)
+
+
+def dribble_points_per_90(p, drib):
+    """Expected dribble twist points for one full match."""
+    lam = dribble_rate_per_90(p, drib)
+    return lam * drib["per"] + _nb_at_least_3(lam, DRIBBLE_NB_SIZE) * drib["bonus"]
+
+
 def winning_goal_pts(scoring, pos):
     """Points for a winning goal. The API holds it as a plain number, but a
     twist may restate it per position like the other stats."""
@@ -908,6 +966,60 @@ def _availability(p):
     return 1.0
 
 
+# Chance of coming OFF THE BENCH this week, for GW11's "Make the Call" (a
+# substitute's points are tripled). A sub appearance is a finished gameweek with
+# minutes but no start. The estimate is the player's own recent rate - the last
+# SUB_WINDOW gameweeks, each counting SUB_RECENCY_DECAY times the one after it -
+# plus SUB_PRIOR_WEIGHT matches at the league-wide rate.
+#
+# Fitted 2026-11-13 by predicting each of GW6-10 from the weeks before it, all
+# 566 players (Brier score, lower is better):
+#   decay 0.6, last 6, prior 1    0.1106   <- chosen
+#   decay 0.6, last 5, prior 0.5  0.1135
+#   decay 0.8, last 8, prior 1    0.1126
+#   flat,      last 9, prior 1    0.1186
+# Calibrated at the top: players given 0.6-0.7 came on 66% of the time, 0.7+
+# came on 58%. Nobody is a certain sub - the best rate seen is about two in three.
+#
+# A league-wide sub appearance lasted 17.7 minutes on average (876 of them,
+# GW1-10), so SUB_MINUTES is 18. Late goals are not modelled as likelier than
+# early ones.
+SUB_RECENCY_DECAY = 0.6
+SUB_WINDOW = 6
+SUB_PRIOR_WEIGHT = 1.0
+SUB_MINUTES = 18
+
+
+def _league_sub_rate(data):
+    rate = data.get("_league_sub_rate")
+    if rate is None:
+        gws = data.get("finished_gameweeks") or []
+        hits = n = 0
+        for p in data["players"]:
+            for g in gws:
+                n += 1
+                if (p.get("gw_minutes") or {}).get(str(g), 0) > 0 and not (p.get("gw_starts") or {}).get(str(g), 0):
+                    hits += 1
+        rate = hits / n if n else 0.1
+        data["_league_sub_rate"] = rate
+    return rate
+
+
+def sub_probability(p, data):
+    """Chance this player comes on as a substitute, before fitness."""
+    gws = sorted(data.get("finished_gameweeks") or [])[-SUB_WINDOW:]
+    mins = p.get("gw_minutes") or {}
+    starts = p.get("gw_starts") or {}
+    num = den = 0.0
+    w = 1.0
+    for g in reversed(gws):
+        if mins.get(str(g), 0) > 0 and not starts.get(str(g), 0):
+            num += w
+        den += w
+        w *= SUB_RECENCY_DECAY
+    return (num + SUB_PRIOR_WEIGHT * _league_sub_rate(data)) / (den + SUB_PRIOR_WEIGHT)
+
+
 def project(data, scoring, starters=None):
     """Expected Challenge points this gameweek, per player."""
     # The confirmed eleven is read here as well as in _demote_squad_players.
@@ -933,6 +1045,7 @@ def project(data, scoring, starters=None):
     dc_pts = {POS_ID[k]: v for k, v in (scoring.get("defensive_contribution") or {}).items()}
     concede_pts = {POS_ID[k]: v for k, v in (scoring.get("goals_conceded") or {}).items()}
     obox = obox_model(data, scoring)
+    drib = dribble_model(data, scoring)
 
     # Each eleven's summed goal rates, for sharing out winning goals. They can
     # run well past the team's own expected goals - United's came to 2.82
@@ -980,6 +1093,22 @@ def project(data, scoring, starters=None):
 
         games = by_team.get(p["team_id"], [])
         total, notes = 0.0, []
+        # Points from one appearance off the bench, before any twist: the
+        # short-play point, plus goals, assists, bonus and long-range shots for
+        # SUB_MINUTES of the match. No clean sheet (that needs 60 minutes), no
+        # concede penalty, and defensive contribution is out of reach.
+        sub_pts = 0.0
+        sub_share = SUB_MINUTES / 90.0
+        for f, is_home in games:
+            fr = goal_rates[(f["home"], f["away"])]
+            atk = fr["home_attack"] if is_home else fr["away_attack"]
+            sp = scoring.get("short_play", 1)
+            sp += sub_share * (rates["goals"] * atk * goal_pts.get(p["position"], 0)
+                               + rates["assists"] * atk * assist_pts
+                               + rates["bonus"])
+            if obox:
+                sp += sub_share * obox_points_per_90(p, obox) * atk
+            sub_pts += sp
         for f, is_home in games:
             fr = goal_rates[(f["home"], f["away"])]
             atk = fr["home_attack"] if is_home else fr["away_attack"]
@@ -1022,6 +1151,10 @@ def project(data, scoring, starters=None):
             # pays for them. Scaled by the opponent's defence like goals.
             if obox:
                 pts += obox_points_per_90(p, obox) * atk
+            # Dribbles: worth 0 in normal weeks. Not scaled by the opponent;
+            # nothing fitted says a weak side concedes more dribbles.
+            if drib:
+                pts += dribble_points_per_90(p, drib)
             pts += rates["bonus"]
             total += pts * rates["minutes_share"]
 
@@ -1043,6 +1176,9 @@ def project(data, scoring, starters=None):
                 "history_minutes_share": round(history_share, 3),
                 "minutes_from_season": from_season,
                 "this_season_matches": rates.get("this_season_matches", 0.0),
+                "sub_prob": round(sub_probability(p, data), 3),
+                "sub_points": round(sub_pts, 3),
+                "sub_bonus": 0.0,
             }
         )
 
@@ -1251,9 +1387,21 @@ def apply_twist(players, twist, team_ids):
       Both dates are inclusive ISO dates. A player with no join date never
       matches either.
       scoring_multipliers: {goals_scored: 2, assists: 2, ...}  (approximate)
+      substitute_factor: 3   - a player's points are multiplied by this in a
+                               match he comes on as a substitute (GW11).
     """
     if not twist:
         return players
+
+    # The base projection already counts a sub appearance once, through the
+    # minutes share. The twist adds (factor - 1) more of it, weighted by the
+    # chance he comes off the bench and his fitness.
+    sf = twist.get("substitute_factor")
+    if sf and sf != 1:
+        for p in players:
+            bonus = (sf - 1) * p.get("sub_prob", 0.0) * p.get("sub_points", 0.0) * p.get("available", 1.0)
+            p["sub_bonus"] = round(bonus, 3)
+            p["expected"] = round(p["expected"] + bonus, 3)
 
     # Scoring multipliers are applied approximately, by scaling the share of a
     # player's projection that comes from the affected stat.
@@ -1556,6 +1704,9 @@ def reason(p, con, twist_name):
     bits = []
     if p["multiplier"] > 1.01:
         bits.append(f"{p['multiplier']:.0f}x from the {twist_name} rule")
+    if p.get("sub_bonus", 0) > 0.3:
+        bits.append(f"{p['sub_prob']:.0%} chance off the bench, worth "
+                    f"+{p['sub_bonus']:.1f} under {twist_name}")
     if p["n_fixtures"] > 1:
         bits.append(f"{p['n_fixtures']} fixtures")
     # The GW1 failure mode, made visible. Every one of the eight top-30 picks

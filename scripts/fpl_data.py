@@ -200,6 +200,9 @@ def build(verbose=True):
                 "attempts_obox": p.get("attempts_obox", 0),
                 "obox_sot": p.get("outside_box_shots_on_target", 0),
                 "obox_goals": p.get("outside_box_goals", 0),
+                # Successful dribbles this season, Challenge-only. Added for
+                # GW13's dribbling twist; see DRIBBLE_PRIOR_MATCHES in fpl_solve.
+                "dribbles": p.get("dribbles", 0),
                 # Ownership comes from the main game, which is live and priced
                 # by a few million managers. The Challenge copy reads 0.0 before
                 # the season starts. For goalkeepers this is the clearest signal
