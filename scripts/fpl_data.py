@@ -117,13 +117,28 @@ def build(verbose=True):
     # cannot tell a regular who was just dropped from one who is still
     # playing. The starters draft weights these by recency.
     finished = sorted(e["id"] for e in main["events"] if e.get("finished"))
+    # A week whose matches have all been played counts too, before the game
+    # marks it finished. The flag waits a day or two for bonus to be checked,
+    # and a midweek round then lands with its minutes missing: on 2026-12-04
+    # GW14 was being picked without GW13's line-ups. Its minutes are final;
+    # bonus may still move, so a provisional week is re-fetched every run.
+    provisional = set()
+    by_event = {}
+    for f in fixtures:
+        by_event.setdefault(f["event"], []).append(f)
+    for ev_id, fs in by_event.items():
+        if ev_id and ev_id not in finished and all(f.get("finished_provisional") for f in fs):
+            provisional.add(ev_id)
+    finished = sorted(set(finished) | provisional)
     gw_minutes, gw_starts, gw_stats = {}, {}, {}
     if finished and verbose:
-        print(f"Fetching per-gameweek minutes for GW{finished[0]}-{finished[-1]}...")
+        print(f"Fetching per-gameweek minutes for GW{finished[0]}-{finished[-1]}"
+              + (f" (GW{', GW'.join(map(str, sorted(provisional)))} all played, bonus not final)"
+                 if provisional else "") + "...")
     for gw in finished:
         try:
             live = fetch(f"{MAIN}/event/{gw}/live/", f"main_live_gw{gw}.json",
-                         TTL_FINISHED_GW)
+                         0 if gw in provisional else TTL_FINISHED_GW)
         except Exception as e:  # sandbox with no egress, or the API is down
             print(f"  warn: GW{gw} live minutes unavailable ({e}); "
                   f"the draft falls back to season totals", file=sys.stderr)

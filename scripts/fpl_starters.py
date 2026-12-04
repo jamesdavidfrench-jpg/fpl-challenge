@@ -111,13 +111,16 @@ def start_score(p, group_max_cost):
     return 0.50 * price + 0.30 * minutes + 0.20 * owned
 
 
-def season_share(p, gws, data=None):
+def season_share(p, gws, data=None, decay=None):
     """Recency-weighted share of available minutes the player has played, 0-1.
 
     With per-gameweek minutes, each finished gameweek in the window counts
     RECENCY_DECAY times the one after it, so the last match matters most.
     Without them (older data file, or the live feed was unreachable) it falls
     back to the season total over all finished gameweeks.
+
+    `decay` overrides RECENCY_DECAY. The projection passes a faster one
+    (fpl_solve.PLAYING_TIME_DECAY); the draft keeps this one.
 
     Minutes come from the main game, so a player who moved club on deadline
     day carries his minutes for the old club with him. That is still the right
@@ -128,8 +131,9 @@ def season_share(p, gws, data=None):
     gm = p.get("gw_minutes")
     if gm is not None and data is not None and data.get("finished_gameweeks"):
         num = den = 0.0
+        d = RECENCY_DECAY if decay is None else decay
         for age, gw in enumerate(recent_gameweeks(data)):
-            w = RECENCY_DECAY ** age
+            w = d ** age
             num += w * min(1.0, gm.get(str(gw), 0) / 90.0)
             den += w
         return num / den if den else 0.0

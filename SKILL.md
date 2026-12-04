@@ -377,8 +377,13 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
   "Spectacular"). Each player's attempts this season are pulled towards his
   position's rate with 5 matches' weight, then multiplied by the league's rate
   per attempt. That rate is 19% on target without scoring and 4.8% scored.
-  `fpl_ceiling.py` does not simulate it, so its calibration correction runs up
-  to 20% for heavy long-range shooters. Expect that in such weeks. Read the
+  Since 2026-12-04 `fpl_ceiling.py` simulates each attempt's outcome, and
+  dribbles too (negative binomial, size 3, as in the projection). Before that
+  it scaled players up to cover the twist, which hit the +100% cap in GW13 and
+  made the script unusable that week. On GW13 point in time the largest
+  correction is now 3%, and both seeds' squads carried three dribblers.
+  **In a twist that pays per event, run the ceiling script and prefer it when
+  the two disagree:** GW13 was lost to rivals stacking two dribblers. Read the
   season totals, not the cached per-week live files: those cached before GW9
   show zero shots on target from range.
 - **Cards, own goals, penalty saves and misses are unmodelled**, as is
@@ -451,6 +456,24 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
   86% of the whole error in one place. Everything else in this list is small by
   comparison, so a spare hour goes into `starters.json`, not into the scoring
   model.
+
+  **Players breaking into a side were under-rated on minutes, and that is where
+  the rivals found points.** Checked 2026-12-04, point in time over GW6-13. The
+  rivals' picks that the model ranked outside its top 40 scored 0.82 a match
+  above projection. They were given 0.65 of a match and played 0.81. Their
+  points per match played came in *under* projection. So the gap is who plays,
+  not how good they are. Form and rising minutes do not predict more points
+  per match; if anything slightly fewer. Fixed by `PLAYING_TIME_DECAY` (0.45)
+  in `fpl_solve.py`: the projection now forgets old minutes faster than the
+  draft does. The table is above the constant.
+
+  **Ranking by points-if-he-plays and fixing non-starters afterwards does not
+  help.** Same replay. The model as it is scored 269. With perfect team news,
+  the points-if-he-plays rule scored 265; with no team news, 186. The model
+  never picked a non-starter in those eight weeks. Ranking without minutes
+  favours part-timers whose per-match figure is inflated. James asked
+  2026-12-04; do not re-open without new evidence. Team news still belongs in
+  `--confirmed`.
 - **The ownership curves are fitted on a single gameweek.** `XI_SHARE_FLOOR`,
   `BENCH_SHARE_FLOOR` and their scales came from 214 named and 301 unnamed
   players in GW1. The shape is well supported at low ownership, where most of

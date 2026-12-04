@@ -212,15 +212,21 @@ def obox_model(data, scoring):
     return {
         "pos_rate": {k: (att[k] / mins[k] * 90 if mins.get(k) else 0.0) for k in att},
         "per_attempt": sot / total_att * sot_pts + goals / total_att * goal_pts,
+        # The parts, for fpl_ceiling to draw each attempt's outcome.
+        "p_sot": sot / total_att, "p_goal": goals / total_att,
+        "sot_pts": sot_pts, "goal_pts": goal_pts,
     }
+
+
+def obox_attempts_per_90(p, obox):
+    prior = obox["pos_rate"].get(p["position"], 0.0)
+    m90 = (p.get("minutes") or 0) / 90
+    return ((p.get("attempts_obox") or 0) + OBOX_PRIOR_MATCHES * prior) / (m90 + OBOX_PRIOR_MATCHES)
 
 
 def obox_points_per_90(p, obox):
     """Expected long-range twist points for one full match."""
-    prior = obox["pos_rate"].get(p["position"], 0.0)
-    m90 = (p.get("minutes") or 0) / 90
-    rate = ((p.get("attempts_obox") or 0) + OBOX_PRIOR_MATCHES * prior) / (m90 + OBOX_PRIOR_MATCHES)
-    return rate * obox["per_attempt"]
+    return obox_attempts_per_90(p, obox) * obox["per_attempt"]
 
 
 # Dribbling, for twists that pay for it (GW13: +1 per successful dribble and
@@ -851,6 +857,32 @@ STARTER_MINUTES_SHARE = 0.92
 # has almost no minutes to go on and the eleven still decides.
 SEASON_PRIOR_GAMES = 1
 
+# How fast the projection forgets old minutes: each gameweek back counts this
+# many times the one after it. The drafted eleven keeps the slower
+# fpl_starters.RECENCY_DECAY (0.6), so one rest does not drop a regular from
+# the file. The projection wants the faster one.
+#
+# Why: players breaking into a side were under-rated on minutes, and the league
+# rivals were picking them. Measured 2026-12-04, point in time over GW6-13.
+# A "riser" started last week after at most one start in the four before
+# (299 player-weeks, e.g. Ngumoha, Manzambi):
+#
+#   decay   average miss, everyone   average miss, risers   risers given   risers played   replay pts
+#   0.8          0.206                    0.397                 0.39            0.60            261
+#   0.6          0.197                    0.365                 0.48            0.60            269
+#   0.45         0.192                    0.341                 0.55            0.60            282
+#   0.3          0.187                    0.327                 0.63            0.60            256
+#   0.2          0.186                    0.322                 0.68            0.60            251
+#
+# Misses are in share of a match. Replay points are base scoring with the
+# twists stripped, so the squad rules of restricted weeks are ignored and the
+# column is noisy. 0.45 is where all three columns agree; below it the risers
+# are over-rated. The same check found the rivals' picks that this model
+# ranked outside its top 40 (109 of them) were given 0.65 of a match and played
+# 0.81, while their points per match played came in under projection (3.55
+# against 3.92). So the gap is minutes, not scoring rate. Re-check at GW18.
+PLAYING_TIME_DECAY = 0.45
+
 
 def _season_minutes_share(p, data):
     """This season's recency-weighted share of minutes, and how many gameweeks
@@ -859,7 +891,7 @@ def _season_minutes_share(p, data):
     n = fpl_starters.finished_gameweeks(data)
     if n <= 0:
         return None
-    return fpl_starters.season_share(p, n, data), n
+    return fpl_starters.season_share(p, n, data, PLAYING_TIME_DECAY), n
 
 
 def playing_share(p, history_share, low_conf, named, confirmed_teams, data):

@@ -204,6 +204,13 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
     # GW11's "Make the Call" triples a substitute's points, so the players worth
     # simulating include the ones who come off the bench, not only the eleven.
     sub_factor = (twist or {}).get("substitute_factor") or 1
+    # Twist stats that pay per event are simulated, not left to calibrate().
+    # Scaling a player's whole distribution up to cover them puts the twist
+    # points on his goal weeks, and cannot tell a lumpy dribbler from a steady
+    # one. GW13 hit the +100% calibration cap, so the script was not used, and
+    # every top-7 rival that week had two dribblers scoring 8-9 each; we had one.
+    drib = S.dribble_model(data, scoring)
+    obox = S.obox_model(data, scoring)
     pool = []
     for p in data["players"]:
         if p["team"] not in target_teams:
@@ -267,6 +274,10 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
             "dc_pts": dc_pts.get(pos, 0),
             "appearance": scoring.get("long_play", 2),
             "save_pts": scoring.get("saves", 1),
+            "drib_lam": S.dribble_rate_per_90(p, drib) if drib else 0.0,
+            "drib_per": drib["per"] if drib else 0,
+            "drib_bonus": drib["bonus"] if drib else 0,
+            "obox_lam": S.obox_attempts_per_90(p, obox) * atk if obox else 0.0,
         })
         if sub_factor != 1:
             # Split playing time into a start and a sub appearance. The sub
@@ -342,7 +353,16 @@ def _bonus_plan(pl):
     return (lo + hi) / 2, 0.0
 
 
-def simulate(pool, trials, seed=7):
+def _neg_binomial(rng, lam, size):
+    """A count with mean lam that is lumpier than Poisson: a Poisson whose rate
+    is drawn from a gamma. Same size as fpl_solve.DRIBBLE_NB_SIZE, so the
+    chance of 3+ matches the projection's."""
+    if lam <= 0:
+        return 0
+    return _poisson(rng, rng.gammavariate(size, lam / size))
+
+
+def simulate(pool, trials, seed=7, obox=None):
     """Points per trial for every player, with one match drawn at a time.
 
     Team goals are drawn once and shared out, so two players in the same match
@@ -488,6 +508,16 @@ def simulate(pool, trials, seed=7):
                 if pl["dc_threshold"] and pl["dc_pts"]:
                     if _poisson(rng, pl["dc_rate"]) >= pl["dc_threshold"]:
                         pts += pl["dc_pts"]
+                if pl.get("drib_lam"):
+                    d = _neg_binomial(rng, pl["drib_lam"], S.DRIBBLE_NB_SIZE)
+                    pts += d * pl["drib_per"] + (pl["drib_bonus"] if d >= 3 else 0)
+                if obox and pl.get("obox_lam"):
+                    for _ in range(_poisson(rng, pl["obox_lam"])):
+                        u = rng.random()
+                        if u < obox["p_goal"]:
+                            pts += obox["goal_pts"]
+                        elif u < obox["p_goal"] + obox["p_sot"]:
+                            pts += obox["sot_pts"]
                 scale, floor = bonus[i]
                 if floor:
                     pts += floor
@@ -971,7 +1001,8 @@ def main():
         values = threshold_values(target)
         print("Target to clear: {} pts\n".format(target))
 
-    sims = simulate(pool, args.trials, args.seed)
+    sims = simulate(pool, args.trials, args.seed,
+                    obox=S.obox_model(data, resolve_scoring(data, twist)))
 
     print("Simulation check - largest correction to match fpl_solve's projection:")
     for _, name, scale in calibrate(pool, sims)[:3]:
