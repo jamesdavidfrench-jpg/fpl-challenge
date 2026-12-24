@@ -2580,6 +2580,229 @@
    }
   }
  },
+ "12": {
+  "event": 12,
+  "event_name": "Gameweek 12",
+  "twist": "Wonderkids",
+  "recorded_at": null,
+  "projected": null,
+  "captain_code": 522047,
+  "note": "Added 2026-12-24. The recommendation was never recorded, so these are the picks James entered, read back from the game. No projection to judge.",
+  "picks": [
+   {
+    "code": 485055,
+    "challenge_id": 496,
+    "name": "Kinsky",
+    "team": "TOT",
+    "position": "GKP",
+    "projected": null,
+    "actual": 12
+   },
+   {
+    "code": 522047,
+    "challenge_id": 334,
+    "name": "Muharemovi\u0107",
+    "team": "LEE",
+    "position": "DEF",
+    "projected": null,
+    "actual": 16
+   },
+   {
+    "code": 610799,
+    "challenge_id": 504,
+    "name": "Vuskovic",
+    "team": "BHA",
+    "position": "DEF",
+    "projected": null,
+    "actual": 2
+   },
+   {
+    "code": 483067,
+    "challenge_id": 555,
+    "name": "Silva",
+    "team": "BOU",
+    "position": "DEF",
+    "projected": null,
+    "actual": 8
+   },
+   {
+    "code": 494595,
+    "challenge_id": 366,
+    "name": "Wirtz",
+    "team": "LIV",
+    "position": "MID",
+    "projected": null,
+    "actual": 14
+   },
+   {
+    "code": 463034,
+    "challenge_id": 167,
+    "name": "Delap",
+    "team": "NFO",
+    "position": "FWD",
+    "projected": null,
+    "actual": 8
+   }
+  ],
+  "actual": 76,
+  "average_entry_score": 55,
+  "highest_score": 128,
+  "entered": 76,
+  "league_name": "Challenge Cup",
+  "league_size": 9,
+  "league_position": 6,
+  "league_points": 0,
+  "league_scores": [
+   {
+    "player_name": "Billy Boland",
+    "score": 96
+   },
+   {
+    "player_name": "Josh Toulmin",
+    "score": 86
+   },
+   {
+    "player_name": "George Lancaster",
+    "score": 80
+   },
+   {
+    "player_name": "Scott Feather",
+    "score": 80
+   },
+   {
+    "player_name": "Robin Ackroyd",
+    "score": 78
+   },
+   {
+    "player_name": "James French",
+    "score": 76
+   },
+   {
+    "player_name": "Jimmy Walker",
+    "score": 74
+   },
+   {
+    "player_name": "Ian Bullock",
+    "score": 70
+   },
+   {
+    "player_name": "James Hirst",
+    "score": 68
+   }
+  ],
+  "league_winner": 96,
+  "league_third": 80,
+  "rival_squads": {
+   "175549": {
+    "player_name": "George Lancaster",
+    "picks": [
+     496,
+     504,
+     555,
+     53,
+     366,
+     26
+    ],
+    "captain": 53
+   },
+   "75259": {
+    "player_name": "Robin Ackroyd",
+    "picks": [
+     496,
+     334,
+     555,
+     366,
+     127,
+     167
+    ],
+    "captain": 334
+   },
+   "7232": {
+    "player_name": "Scott Feather",
+    "picks": [
+     496,
+     334,
+     366,
+     52,
+     78,
+     167
+    ],
+    "captain": 334
+   },
+   "75801": {
+    "player_name": "Josh Toulmin",
+    "picks": [
+     496,
+     334,
+     53,
+     127,
+     366,
+     167
+    ],
+    "captain": 366
+   },
+   "337035": {
+    "player_name": "James Hirst",
+    "picks": [
+     529,
+     362,
+     334,
+     555,
+     53,
+     138
+    ],
+    "captain": 334
+   },
+   "82078": {
+    "player_name": "James French",
+    "picks": [
+     496,
+     334,
+     504,
+     555,
+     366,
+     167
+    ],
+    "captain": 334
+   },
+   "82187": {
+    "player_name": "Jimmy Walker",
+    "picks": [
+     496,
+     504,
+     334,
+     555,
+     366,
+     167
+    ],
+    "captain": 366
+   },
+   "16955": {
+    "player_name": "Ian Bullock",
+    "picks": [
+     529,
+     504,
+     334,
+     268,
+     366,
+     167
+    ],
+    "captain": 334
+   },
+   "204181": {
+    "player_name": "Billy Boland",
+    "picks": [
+     496,
+     88,
+     53,
+     366,
+     268,
+     167
+    ],
+    "captain": 366
+   }
+  }
+ },
  "13": {
   "event": 13,
   "event_name": "Gameweek 13",
@@ -2597,7 +2820,8 @@
     "position": "MID",
     "projected": 8.309,
     "multiplier": 1.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 10
    },
    {
     "code": 517052,
@@ -2607,7 +2831,8 @@
     "position": "FWD",
     "projected": 7.033,
     "multiplier": 1.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 4
    },
    {
     "code": 473284,
@@ -2617,7 +2842,8 @@
     "position": "GKP",
     "projected": 4.496,
     "multiplier": 1.0,
-    "low_confidence": true
+    "low_confidence": true,
+    "actual": 3
    },
    {
     "code": 474120,
@@ -2627,7 +2853,8 @@
     "position": "MID",
     "projected": 7.811,
     "multiplier": 1.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 3
    },
    {
     "code": 606702,
@@ -2637,7 +2864,8 @@
     "position": "DEF",
     "projected": 5.882,
     "multiplier": 1.0,
-    "low_confidence": true
+    "low_confidence": true,
+    "actual": 4
    },
    {
     "code": 248875,
@@ -2647,11 +2875,170 @@
     "position": "MID",
     "projected": 8.127,
     "multiplier": 1.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 14
    }
   ],
   "deviation_reason": "2026-12-01: captain moved from Kudus to Doku. Projections 8.3 v 8.1, a coin toss; Doku has the higher dribble rate (3.5 v 3.0 per 90) and chance of 3+ (57% v 50%), so the bigger ceiling in a week we need a podium. Ceiling script not used: it does not simulate dribbles and its calibration hit the +100% cap. 2026-12-02: James swapped Kudus for Williams-Barnett two minutes before the TOT kickoff, because the team sheet started Williams-Barnett and benched Kudus. Kudus came on at half-time and scored 10 (9 from dribbles); Williams-Barnett scored 4. A sound call on what was known at kickoff.",
-  "chosen_by": "James"
+  "chosen_by": "James",
+  "actual": 52,
+  "average_entry_score": 45,
+  "highest_score": 90,
+  "entered": 46,
+  "league_name": "Challenge Cup",
+  "league_size": 9,
+  "league_position": 8,
+  "league_points": 0,
+  "league_scores": [
+   {
+    "player_name": "Robin Ackroyd",
+    "score": 55
+   },
+   {
+    "player_name": "George Lancaster",
+    "score": 52
+   },
+   {
+    "player_name": "Jimmy Walker",
+    "score": 52
+   },
+   {
+    "player_name": "Scott Feather",
+    "score": 51
+   },
+   {
+    "player_name": "Billy Boland",
+    "score": 49
+   },
+   {
+    "player_name": "Ian Bullock",
+    "score": 48
+   },
+   {
+    "player_name": "Josh Toulmin",
+    "score": 47
+   },
+   {
+    "player_name": "James French",
+    "score": 46
+   },
+   {
+    "player_name": "James Hirst",
+    "score": 43
+   }
+  ],
+  "league_winner": 55,
+  "league_third": 52,
+  "rival_squads": {
+   "175549": {
+    "player_name": "George Lancaster",
+    "picks": [
+     350,
+     449,
+     400,
+     604,
+     40,
+     166
+    ],
+    "captain": 400
+   },
+   "7232": {
+    "player_name": "Scott Feather",
+    "picks": [
+     350,
+     449,
+     400,
+     40,
+     591,
+     166
+    ],
+    "captain": 400
+   },
+   "75259": {
+    "player_name": "Robin Ackroyd",
+    "picks": [
+     110,
+     449,
+     499,
+     400,
+     377,
+     170
+    ],
+    "captain": 400
+   },
+   "75801": {
+    "player_name": "Josh Toulmin",
+    "picks": [
+     571,
+     449,
+     512,
+     237,
+     379,
+     166
+    ],
+    "captain": 512
+   },
+   "16955": {
+    "player_name": "Ian Bullock",
+    "picks": [
+     496,
+     449,
+     400,
+     591,
+     369,
+     170
+    ],
+    "captain": 369
+   },
+   "82078": {
+    "player_name": "James French",
+    "picks": [
+     571,
+     362,
+     400,
+     604,
+     591,
+     166
+    ],
+    "captain": 400
+   },
+   "82187": {
+    "player_name": "Jimmy Walker",
+    "picks": [
+     1,
+     115,
+     400,
+     238,
+     369,
+     170
+    ],
+    "captain": 400
+   },
+   "337035": {
+    "player_name": "James Hirst",
+    "picks": [
+     28,
+     469,
+     400,
+     604,
+     16,
+     379
+    ],
+    "captain": 400
+   },
+   "204181": {
+    "player_name": "Billy Boland",
+    "picks": [
+     597,
+     449,
+     369,
+     400,
+     16,
+     170
+    ],
+    "captain": 369
+   }
+  }
  },
  "14": {
   "event": 14,
@@ -2670,7 +3057,8 @@
     "position": "FWD",
     "projected": 10.218,
     "multiplier": 2.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 26
    },
    {
     "code": 614071,
@@ -2680,7 +3068,8 @@
     "position": "MID",
     "projected": 5.514,
     "multiplier": 1.0,
-    "low_confidence": true
+    "low_confidence": true,
+    "actual": 1
    },
    {
     "code": 489639,
@@ -2690,7 +3079,8 @@
     "position": "GKP",
     "projected": 4.681,
     "multiplier": 1.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 9
    },
    {
     "code": 586309,
@@ -2700,7 +3090,8 @@
     "position": "FWD",
     "projected": 8.422,
     "multiplier": 2.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 16
    },
    {
     "code": 458249,
@@ -2710,7 +3101,8 @@
     "position": "FWD",
     "projected": 8.722,
     "multiplier": 2.0,
-    "low_confidence": false
+    "low_confidence": false,
+    "actual": 2
    },
    {
     "code": 487838,
@@ -2719,6 +3111,706 @@
     "team": "NEW",
     "position": "DEF",
     "projected": 4.986,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 2
+   }
+  ],
+  "actual": 82,
+  "average_entry_score": 63,
+  "highest_score": 129,
+  "entered": 82,
+  "league_name": "Challenge Cup",
+  "league_size": 9,
+  "league_position": 3,
+  "league_points": 1,
+  "league_scores": [
+   {
+    "player_name": "Josh Toulmin",
+    "score": 88
+   },
+   {
+    "player_name": "Scott Feather",
+    "score": 84
+   },
+   {
+    "player_name": "James French",
+    "score": 82
+   },
+   {
+    "player_name": "James Hirst",
+    "score": 81
+   },
+   {
+    "player_name": "Ian Bullock",
+    "score": 77
+   },
+   {
+    "player_name": "Jimmy Walker",
+    "score": 77
+   },
+   {
+    "player_name": "George Lancaster",
+    "score": 76
+   },
+   {
+    "player_name": "Robin Ackroyd",
+    "score": 66
+   },
+   {
+    "player_name": "Billy Boland",
+    "score": 49
+   }
+  ],
+  "league_winner": 88,
+  "league_third": 82,
+  "rival_squads": {
+   "175549": {
+    "player_name": "George Lancaster",
+    "picks": [
+     597,
+     60,
+     366,
+     346,
+     249,
+     194
+    ],
+    "captain": 346
+   },
+   "7232": {
+    "player_name": "Scott Feather",
+    "picks": [
+     57,
+     504,
+     453,
+     346,
+     249,
+     491
+    ],
+    "captain": 346
+   },
+   "75259": {
+    "player_name": "Robin Ackroyd",
+    "picks": [
+     597,
+     555,
+     366,
+     346,
+     125,
+     249
+    ],
+    "captain": 249
+   },
+   "75801": {
+    "player_name": "Josh Toulmin",
+    "picks": [
+     571,
+     115,
+     453,
+     346,
+     249,
+     166
+    ],
+    "captain": 346
+   },
+   "16955": {
+    "player_name": "Ian Bullock",
+    "picks": [
+     57,
+     4,
+     236,
+     346,
+     194,
+     464
+    ],
+    "captain": 346
+   },
+   "82078": {
+    "player_name": "James French",
+    "picks": [
+     109,
+     449,
+     53,
+     346,
+     440,
+     249
+    ],
+    "captain": 346
+   },
+   "82187": {
+    "player_name": "Jimmy Walker",
+    "picks": [
+     496,
+     60,
+     53,
+     249,
+     346,
+     194
+    ],
+    "captain": 346
+   },
+   "337035": {
+    "player_name": "James Hirst",
+    "picks": [
+     109,
+     4,
+     68,
+     249,
+     346,
+     440
+    ],
+    "captain": 249
+   },
+   "204181": {
+    "player_name": "Billy Boland",
+    "picks": [
+     350,
+     115,
+     68,
+     491,
+     346,
+     465
+    ],
+    "captain": 465
+   }
+  }
+ },
+ "15": {
+  "event": 15,
+  "event_name": "Gameweek 15",
+  "twist": "Value Creators",
+  "recorded_at": "2026-12-11T16:35:47Z",
+  "projected": 52.67,
+  "captain_code": 201666,
+  "mid_pull": 0.6,
+  "picks": [
+   {
+    "code": 201666,
+    "challenge_id": 453,
+    "name": "Barnes",
+    "team": "NEW",
+    "position": "MID",
+    "projected": 9.696,
+    "multiplier": 2.0,
+    "low_confidence": false,
+    "actual": 6
+   },
+   {
+    "code": 226597,
+    "challenge_id": 4,
+    "name": "Gabriel",
+    "team": "ARS",
+    "position": "DEF",
+    "projected": 5.037,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 2
+   },
+   {
+    "code": 533463,
+    "challenge_id": 95,
+    "name": "O.Dango",
+    "team": "BRE",
+    "position": "MID",
+    "projected": 8.694,
+    "multiplier": 2.0,
+    "low_confidence": false,
+    "actual": 12
+   },
+   {
+    "code": 60307,
+    "challenge_id": 124,
+    "name": "Gro\u00df",
+    "team": "BHA",
+    "position": "MID",
+    "projected": 8.952,
+    "multiplier": 2.0,
+    "low_confidence": false,
+    "actual": 20
+   },
+   {
+    "code": 473284,
+    "challenge_id": 571,
+    "name": "Tzolakis",
+    "team": "HUL",
+    "position": "GKP",
+    "projected": 4.604,
+    "multiplier": 1.0,
+    "low_confidence": true,
+    "actual": 10
+   },
+   {
+    "code": 223094,
+    "challenge_id": 411,
+    "name": "Haaland",
+    "team": "MCI",
+    "position": "FWD",
+    "projected": 5.994,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 6
+   }
+  ],
+  "actual": 62,
+  "average_entry_score": 48,
+  "highest_score": 126,
+  "entered": 62,
+  "league_name": "Challenge Cup",
+  "league_size": 9,
+  "league_position": 3,
+  "league_points": 1,
+  "league_scores": [
+   {
+    "player_name": "James Hirst",
+    "score": 82
+   },
+   {
+    "player_name": "Josh Toulmin",
+    "score": 66
+   },
+   {
+    "player_name": "James French",
+    "score": 62
+   },
+   {
+    "player_name": "Billy Boland",
+    "score": 59
+   },
+   {
+    "player_name": "Robin Ackroyd",
+    "score": 56
+   },
+   {
+    "player_name": "George Lancaster",
+    "score": 54
+   },
+   {
+    "player_name": "Jimmy Walker",
+    "score": 44
+   },
+   {
+    "player_name": "Ian Bullock",
+    "score": 30
+   },
+   {
+    "player_name": "Scott Feather",
+    "score": 25
+   }
+  ],
+  "league_winner": 82,
+  "league_third": 62,
+  "rival_squads": {
+   "175549": {
+    "player_name": "George Lancaster",
+    "picks": [
+     467,
+     502,
+     53,
+     95,
+     453,
+     411
+    ],
+    "captain": 411
+   },
+   "75259": {
+    "player_name": "Robin Ackroyd",
+    "picks": [
+     571,
+     4,
+     211,
+     453,
+     124,
+     411
+    ],
+    "captain": 453
+   },
+   "7232": {
+    "player_name": "Scott Feather",
+    "picks": [
+     109,
+     474,
+     211,
+     604,
+     591,
+     346
+    ],
+    "captain": 211
+   },
+   "75801": {
+    "player_name": "Josh Toulmin",
+    "picks": [
+     571,
+     115,
+     53,
+     453,
+     86,
+     379
+    ],
+    "captain": 453
+   },
+   "337035": {
+    "player_name": "James Hirst",
+    "picks": [
+     82,
+     502,
+     124,
+     453,
+     53,
+     379
+    ],
+    "captain": 124
+   },
+   "82078": {
+    "player_name": "James French",
+    "picks": [
+     571,
+     4,
+     453,
+     124,
+     95,
+     411
+    ],
+    "captain": 453
+   },
+   "82187": {
+    "player_name": "Jimmy Walker",
+    "picks": [
+     109,
+     60,
+     45,
+     453,
+     183,
+     26
+    ],
+    "captain": 26
+   },
+   "16955": {
+    "player_name": "Ian Bullock",
+    "picks": [
+     109,
+     4,
+     211,
+     631,
+     549,
+     411
+    ],
+    "captain": 211
+   },
+   "204181": {
+    "player_name": "Billy Boland",
+    "picks": [
+     82,
+     362,
+     16,
+     127,
+     515,
+     411
+    ],
+    "captain": 515
+   }
+  }
+ },
+ "16": {
+  "event": 16,
+  "event_name": "Gameweek 16",
+  "twist": "Winger Wonderland",
+  "recorded_at": "2026-12-18T15:58:41Z",
+  "projected": 43.19,
+  "captain_code": 60307,
+  "mid_pull": 0.6,
+  "picks": [
+   {
+    "code": 60307,
+    "challenge_id": 124,
+    "name": "Gro\u00df",
+    "team": "BHA",
+    "position": "MID",
+    "projected": 7.263,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 8
+   },
+   {
+    "code": 226597,
+    "challenge_id": 4,
+    "name": "Gabriel",
+    "team": "ARS",
+    "position": "DEF",
+    "projected": 5.853,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 3
+   },
+   {
+    "code": 444102,
+    "challenge_id": 79,
+    "name": "Evanilson",
+    "team": "BOU",
+    "position": "FWD",
+    "projected": 5.279,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 2
+   },
+   {
+    "code": 432720,
+    "challenge_id": 385,
+    "name": "Trafford",
+    "team": "LEE",
+    "position": "GKP",
+    "projected": 5.036,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 6
+   },
+   {
+    "code": 222531,
+    "challenge_id": 480,
+    "name": "Gibbs-White",
+    "team": "NFO",
+    "position": "MID",
+    "projected": 6.529,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 4
+   },
+   {
+    "code": 200834,
+    "challenge_id": 533,
+    "name": "Mukiele",
+    "team": "SUN",
+    "position": "DEF",
+    "projected": 5.969,
+    "multiplier": 1.0,
+    "low_confidence": false,
+    "actual": 7
+   }
+  ],
+  "actual": 38,
+  "average_entry_score": 48,
+  "highest_score": 97,
+  "entered": 38,
+  "league_name": "Challenge Cup",
+  "league_size": 9,
+  "league_position": 7,
+  "league_points": 0,
+  "league_scores": [
+   {
+    "player_name": "George Lancaster",
+    "score": 63
+   },
+   {
+    "player_name": "James Hirst",
+    "score": 63
+   },
+   {
+    "player_name": "Robin Ackroyd",
+    "score": 53
+   },
+   {
+    "player_name": "Billy Boland",
+    "score": 53
+   },
+   {
+    "player_name": "Jimmy Walker",
+    "score": 52
+   },
+   {
+    "player_name": "Josh Toulmin",
+    "score": 50
+   },
+   {
+    "player_name": "James French",
+    "score": 38
+   },
+   {
+    "player_name": "Scott Feather",
+    "score": 37
+   },
+   {
+    "player_name": "Ian Bullock",
+    "score": 31
+   }
+  ],
+  "league_winner": 63,
+  "league_third": 53,
+  "rival_squads": {
+   "175549": {
+    "player_name": "George Lancaster",
+    "picks": [
+     1,
+     115,
+     330,
+     68,
+     105,
+     411
+    ],
+    "captain": 115
+   },
+   "75259": {
+    "player_name": "Robin Ackroyd",
+    "picks": [
+     1,
+     115,
+     330,
+     237,
+     68,
+     166
+    ],
+    "captain": 115
+   },
+   "7232": {
+    "player_name": "Scott Feather",
+    "picks": [
+     385,
+     115,
+     480,
+     86,
+     237,
+     79
+    ],
+    "captain": 480
+   },
+   "75801": {
+    "player_name": "Josh Toulmin",
+    "picks": [
+     1,
+     115,
+     330,
+     480,
+     40,
+     411
+    ],
+    "captain": 480
+   },
+   "337035": {
+    "player_name": "James Hirst",
+    "picks": [
+     529,
+     115,
+     330,
+     61,
+     480,
+     411
+    ],
+    "captain": 115
+   },
+   "82078": {
+    "player_name": "James French",
+    "picks": [
+     385,
+     533,
+     4,
+     124,
+     480,
+     79
+    ],
+    "captain": 124
+   },
+   "82187": {
+    "player_name": "Jimmy Walker",
+    "picks": [
+     571,
+     60,
+     366,
+     223,
+     346,
+     411
+    ],
+    "captain": 411
+   },
+   "16955": {
+    "player_name": "Ian Bullock",
+    "picks": [
+     109,
+     330,
+     67,
+     237,
+     16,
+     166
+    ],
+    "captain": 16
+   },
+   "204181": {
+    "player_name": "Billy Boland",
+    "picks": [
+     385,
+     115,
+     61,
+     554,
+     480,
+     411
+    ],
+    "captain": 480
+   }
+  }
+ },
+ "17": {
+  "event": 17,
+  "event_name": "Gameweek 17",
+  "twist": "Three Wise Picks",
+  "recorded_at": "2026-12-24T19:11:50Z",
+  "projected": 56.31,
+  "captain_code": 465730,
+  "mid_pull": 0.6,
+  "picks": [
+   {
+    "code": 465730,
+    "challenge_id": 115,
+    "name": "De Cuyper",
+    "team": "BHA",
+    "position": "DEF",
+    "projected": 10.716,
+    "multiplier": 2.0,
+    "low_confidence": false
+   },
+   {
+    "code": 226597,
+    "challenge_id": 4,
+    "name": "Gabriel",
+    "team": "ARS",
+    "position": "DEF",
+    "projected": 10.17,
+    "multiplier": 2.0,
+    "low_confidence": false
+   },
+   {
+    "code": 480455,
+    "challenge_id": 230,
+    "name": "Branthwaite",
+    "team": "EVE",
+    "position": "DEF",
+    "projected": 9.81,
+    "multiplier": 2.0,
+    "low_confidence": false
+   },
+   {
+    "code": 473284,
+    "challenge_id": 571,
+    "name": "Tzolakis",
+    "team": "HUL",
+    "position": "GKP",
+    "projected": 4.058,
+    "multiplier": 1.0,
+    "low_confidence": true
+   },
+   {
+    "code": 223094,
+    "challenge_id": 411,
+    "name": "Haaland",
+    "team": "MCI",
+    "position": "FWD",
+    "projected": 5.649,
+    "multiplier": 1.0,
+    "low_confidence": false
+   },
+   {
+    "code": 141746,
+    "challenge_id": 426,
+    "name": "B.Fernandes",
+    "team": "MUN",
+    "position": "MID",
+    "projected": 5.194,
     "multiplier": 1.0,
     "low_confidence": false
    }

@@ -40,7 +40,28 @@ POS_ID = {v: k for k, v in POS_NAME.items()}
 
 # Fixture difficulty -> attacking output multiplier, and clean sheet probability.
 ATTACK_BY_DIFF = {1: 1.25, 2: 1.12, 3: 1.00, 4: 0.88, 5: 0.75}
-HOME_ATTACK_BOOST = 1.08
+
+# Extra scoring for home players, on top of the difficulty rating. Raised from
+# 1.08 to 1.19 on 2026-12-24, at James's request, after his league's leader was
+# seen captaining home players in 12 of 16 weeks. Over GW1-16 home sides scored
+# 253 goals against 230 the rating expected (1.10 times); away sides 200
+# against 205. 1.08 * 1.10 = 1.19.
+#
+# Point in time on GW5-16, 1,792+ player-matches. Gain is the fall in squared
+# error against 1.08; "top" is players projected 4.5+; replay is points and
+# league points with no-shows removed:
+#
+#   home / away attack      all             top            weeks better  replay
+#   as it was (1.08/1)      -               -              -             574 / 3.5
+#   x1.10 / x1.00           .035 +- .010    .211 +- .122   10 of 12      611 / 8.0
+#   x1.15 / x0.95           .043 +- .016    .318 +- .185    9 of 12      621 / 9.0
+#   x1.30 / x0.85           .053 +- .033    .537 +- .372    8 of 12      641 / 9.5
+#   goals conceded too      -.010 to .020                   4-7 of 12
+#   whole projection        -.177 to .026                   4-7 of 12
+#
+# The first row is the steadiest and matches the goals, so it was used rather
+# than the best replay. Clean sheets are left alone. Re-check at GW25.
+HOME_ATTACK_BOOST = 1.19
 
 # Expected goals conceded per match, by fixture difficulty. Clean sheets and
 # conceding penalties are both derived from this one number rather than being
@@ -84,7 +105,20 @@ CONCEDE_RATE_BY_DIFF = {1: 0.85, 2: 1.05, 3: 1.32, 4: 1.65, 5: 2.05}
 # at every K: this season's xG runs 6% above actual goals, so it lifts every
 # attack at once. Forty matches is a thin fit - re-fit around GW10, and expect
 # the best K to rise if the weekly rating keeps absorbing form on its own.
-TEAM_PRIOR_MATCHES = 4
+#
+# Raised to 12 on 2026-12-24. Re-fitted point in time on GW6-16, 220
+# team-fixtures, and the best K did rise:
+#
+#   K                     2       4       8       12      20      40    rating only
+#   goals, neg log-lik  1.514   1.497   1.483   1.478   1.477   1.480   1.494
+#   clean-sheet Brier   .1953   .1921   .1894   .1883   .1875   .1873   .1885
+#
+# K = 4 had become worse than not using results at all. On players' points
+# over GW5-16, squared error fell by 0.056 (standard error 0.019) for everyone
+# and 0.101 (0.039) for defenders. Replayed squads were a wash: 580 points at
+# 4, 574 at 12. Past fixtures used the difficulty ratings the API holds now.
+# Blending expected goals in half and half got 1.475, too small a gain to add.
+TEAM_PRIOR_MATCHES = 12
 
 
 def team_strengths(data):
@@ -285,6 +319,48 @@ def dribble_points_per_90(p, drib):
     """Expected dribble twist points for one full match."""
     lam = dribble_rate_per_90(p, drib)
     return lam * drib["per"] + _nb_at_least_3(lam, DRIBBLE_NB_SIZE) * drib["bonus"]
+
+
+# Crossing, for twists that pay for it (GW16 "Winger Wonderland": +2 per
+# successful open-play cross). Same shape as the dribbling model: each
+# player's crosses per 90 this season, pulled towards his position's rate with
+# CROSS_PRIOR_MATCHES matches' weight. Source is the Challenge stat
+# open_play_crosses ("Open play crosses"), about 60 a gameweek league-wide;
+# the weekly live files sum to the season total exactly (909 at GW15).
+#
+# Fitted 2026-12-18 by predicting each player's crosses in every 60-minute
+# match of GW6-15 from the weeks before it (2,049 matches, 501 crosses).
+# Squared error on twist points per match:
+#   K = 0  1.442   1  1.216   3  1.165   5  1.157   8  1.161   12  1.173
+# The top of the range is over-predicted even at K = 5 (players projected
+# 1.08 a match crossed 0.92), and the whole model ran 7% high (537 against
+# 501), so CROSS_LEVEL scales it back. That leaves the error unchanged and
+# puts the total right. Matches with 0/1/2/3/4+ crosses:
+#   actual 1664/298/66/14/7   Poisson 1610/357/68/11/2   NB size 2 1640/314/71/17/7
+# so the ceiling script draws crosses from a negative binomial of size 2.
+CROSS_PRIOR_MATCHES = 5
+CROSS_NB_SIZE = 2
+CROSS_LEVEL = 0.93
+
+
+def cross_model(data, scoring):
+    """Position cross rates, or None when the twist pays nothing for them."""
+    per = scoring.get("open_play_crosses") or 0
+    if not per:
+        return None
+    cr, mins = {}, {}
+    for p in data["players"]:
+        pos = p["position"]
+        cr[pos] = cr.get(pos, 0) + (p.get("crosses") or 0)
+        mins[pos] = mins.get(pos, 0) + (p.get("minutes") or 0)
+    return {"pos_rate": {k: (cr[k] / mins[k] * 90 if mins.get(k) else 0.0) for k in cr},
+            "per": per}
+
+
+def cross_rate_per_90(p, cross):
+    prior = cross["pos_rate"].get(p["position"], 0.0)
+    m90 = (p.get("minutes") or 0) / 90
+    return CROSS_LEVEL * ((p.get("crosses") or 0) + CROSS_PRIOR_MATCHES * prior) / (m90 + CROSS_PRIOR_MATCHES)
 
 
 def winning_goal_pts(scoring, pos):
@@ -1078,6 +1154,7 @@ def project(data, scoring, starters=None):
     concede_pts = {POS_ID[k]: v for k, v in (scoring.get("goals_conceded") or {}).items()}
     obox = obox_model(data, scoring)
     drib = dribble_model(data, scoring)
+    cross = cross_model(data, scoring)
 
     # Each eleven's summed goal rates, for sharing out winning goals. They can
     # run well past the team's own expected goals - United's came to 2.82
@@ -1187,6 +1264,8 @@ def project(data, scoring, starters=None):
             # nothing fitted says a weak side concedes more dribbles.
             if drib:
                 pts += dribble_points_per_90(p, drib)
+            if cross:
+                pts += cross_rate_per_90(p, cross) * cross["per"]
             pts += rates["bonus"]
             total += pts * rates["minutes_share"]
 
@@ -1495,10 +1574,16 @@ def constraints(data, twist=None):
 
     ets = ov.get("element_types")
     if ets:
-        allowed = {
-            t["id"]: (t.get("squad_min_select") or 0, t.get("squad_max_select") or 0)
-            for t in ets
-        }
+        # A week that fixes the formation gives an exact squad_select and leaves
+        # the min and max null. GW17 (3-1-1 only) was the first; reading only
+        # the bounds left every position at zero and no legal squad.
+        allowed = {}
+        for t in ets:
+            lo, hi = t.get("squad_min_select"), t.get("squad_max_select")
+            exact = t.get("squad_select")
+            if lo is None and hi is None and exact is not None:
+                lo = hi = exact
+            allowed[t["id"]] = (lo or 0, hi or 0)
     else:
         # No override - fall back to the standard 15-player shape.
         allowed = {1: (2, 2), 2: (5, 5), 3: (5, 5), 4: (3, 3)}

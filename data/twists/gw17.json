@@ -1,0 +1,11 @@
+{
+  "event": 17,
+  "name": "Three Wise Picks",
+  "description": "Teams must be set up in 3-1-1 formation with Defenders scoring double points. One player per club. Unlimited budget.",
+  "player_multipliers": [
+    {"factor": 2, "positions": ["DEF"]}
+  ],
+  "scoring_multipliers": {},
+  "source": "fplchallenge.premierleague.com home page, 'Gameweek 17 Challenge: Three Wise Picks', read 2026-12-24.",
+  "verified_on": "2026-12-24"
+}

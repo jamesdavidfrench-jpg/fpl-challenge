@@ -218,6 +218,9 @@ def build(verbose=True):
                 # Successful dribbles this season, Challenge-only. Added for
                 # GW13's dribbling twist; see DRIBBLE_PRIOR_MATCHES in fpl_solve.
                 "dribbles": p.get("dribbles", 0),
+                # Successful open-play crosses this season, Challenge-only.
+                # Added for GW16's "Winger Wonderland"; see CROSS_PRIOR_MATCHES.
+                "crosses": p.get("open_play_crosses", 0),
                 # Ownership comes from the main game, which is live and priced
                 # by a few million managers. The Challenge copy reads 0.0 before
                 # the season starts. For goalkeepers this is the clearest signal

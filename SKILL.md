@@ -91,7 +91,11 @@ python scripts/fpl_track.py record
    clearing a score. A GW3-8 replay with the current model chose this one. It
    scored 377 points and 5 league points, against 347 and 5 for the 80 rule
    and 270 and 1 for the squads actually entered. Its edge was two captain
-   calls. Re-check at GW15. The table sits above `MIN_LEAGUE_WEEKS`.
+   calls. The table sits above `MIN_LEAGUE_WEEKS`. Re-checked at GW17 over
+   GW6-16 (ten weeks, no-shows removed, so all three are flattered): expected
+   league points scored 549 points and 6 league points, the 80 rule 568 and 8,
+   best average 533 and 3.5. The first two are too close to separate, so the
+   default stays. Re-check at GW25.
 
    ⚠️ In an unrestricted week the search can return a single squad, and the
    top two are often within 0.01 league points. Run a second `--seed` before
@@ -267,6 +271,9 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
   picker, so it lists DEF/MID/FWD and omits GKP, which reads as "no keeper
   allowed" and produces an illegal team. `constraints()` adds the keeper back.
   Do not remove that.
+- **A week that fixes the formation states it differently.** GW17 (3-1-1 only)
+  gave an exact `squad_select` with the min and max null, and lists the keeper
+  itself. `constraints()` reads both forms since 2026-12-24.
 - **Join on `code`, never `id`.** 25 of 590 players have different element ids
   in the two games. The scripts already do this; keep it that way in any new
   code.
@@ -361,7 +368,7 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
 
   So each club now carries an attack and a defence multiplier: its goals for
   and against so far, against what the rating expected in those same fixtures,
-  shrunk towards the rating with `TEAM_PRIOR_MATCHES` (4) matches' weight. A
+  shrunk towards the rating with `TEAM_PRIOR_MATCHES` (12) matches' weight. A
   fixture's expected goals is the rating's figure times the scorer's attack
   times the conceder's defence. `fixture_goal_rates()` is the one place both
   scripts read it from, so the solver and the ceiling cannot disagree. Players'
@@ -371,7 +378,9 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
   Fitted on GW1-4, 40 matches: the rating alone predicted goals worse than
   every blend tried, and goals beat expected goals as the evidence because
   this season's xG runs 6% above actual. The fit table sits above the
-  constant. Re-fit around GW10. `python scripts/fpl_solve.py --teams` prints
+  constant. **Raised from 4 to 12 on 2026-12-24** after a re-fit on GW6-16: at
+  4 the model over-reacted to recent results and predicted goals worse than the
+  rating alone. Re-fit around GW25. `python scripts/fpl_solve.py --teams` prints
   every club's multipliers.
 - **Long-range shooting is modelled from attempts outside the box** (GW10
   "Spectacular"). Each player's attempts this season are pulled towards his
@@ -386,6 +395,14 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
   the two disagree:** GW13 was lost to rivals stacking two dribblers. Read the
   season totals, not the cached per-week live files: those cached before GW9
   show zero shots on target from range.
+- **Tested 2026-12-24 and left out: cards.** Cards cost
+  a defender who plays an hour 0.19 a match, but subtracting them made
+  projections worse, because the total is already slightly low.
+- **Home players get a bigger attacking boost since 2026-12-24**
+  (`HOME_ATTACK_BOOST`, 1.08 to 1.19). Before it, outfielders projected 4.5 or
+  more scored 5.7 at home and 4.2 away on equal projections. It lifts goals and
+  assists only, so a defender's clean sheet chance does not move. A plain
+  correction to the whole projection did worse. Re-check at GW25.
 - **Cards, own goals, penalty saves and misses are unmodelled**, as is
   `short_play` - everyone who plays is credited the full appearance points, so
   substitutes are slightly overstated.
@@ -439,7 +456,9 @@ since they can no longer be added. Pass `--include-started` to see them anyway.
   `fpl_track record`) sets the pull. **Promoted from 1.0 to 0.6 at GW10
   (2026-11-06)**, because through GW8 midfield picks were projected 164.8 and
   scored 82. Of 17 picks, only one beat his projection. Evidence and the replay
-  are above `MID_RATE_PULL` in `fpl_solve.py`. Re-check at GW15.
+  are above `MID_RATE_PULL` in `fpl_solve.py`. **Re-checked at GW17: the gap
+  has gone.** Over GW6-16 the model's top 8 midfielders each week, no-shows
+  removed, were projected 4.59 and scored 4.70. 0.6 stays.
 
   **The league leader's edge was the armband, measured 2026-11-06.** Over
   GW1-9 George's five non-captain players scored 34.9 a week, below James's

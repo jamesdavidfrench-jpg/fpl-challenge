@@ -1,0 +1,13 @@
+{
+  "event": 16,
+  "name": "Winger Wonderland",
+  "description": "Players earn an extra 2 points for a successful cross (not corners). One player per club. Unlimited budget.",
+  "player_multipliers": [],
+  "scoring_multipliers": {},
+  "scoring_overrides": {
+    "open_play_crosses": 2
+  },
+  "_scoring_note": "On top of normal scoring, same for every position, per cross. Modelled from this season's open_play_crosses per 90 (Challenge stat 'Open play crosses'), pulled to position average with 5 matches' weight and scaled by 0.93; negative binomial size 2 in fpl_ceiling. Fitted on GW6-15, 2026-12-18 - see CROSS_PRIOR_MATCHES in fpl_solve.py.",
+  "source": "fplchallenge.premierleague.com home page, 'Gameweek 16 Challenge: Winger Wonderland', read 2026-12-18. API: event 16 released, squad_team_limit 1, total_spend 9999, overrides.scoring empty.",
+  "verified_on": "2026-12-18"
+}

@@ -210,6 +210,7 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
     # one. GW13 hit the +100% calibration cap, so the script was not used, and
     # every top-7 rival that week had two dribblers scoring 8-9 each; we had one.
     drib = S.dribble_model(data, scoring)
+    cross = S.cross_model(data, scoring)
     obox = S.obox_model(data, scoring)
     pool = []
     for p in data["players"]:
@@ -277,6 +278,8 @@ def build_pool(data, twist, starters, target_teams, scoring=None):
             "drib_lam": S.dribble_rate_per_90(p, drib) if drib else 0.0,
             "drib_per": drib["per"] if drib else 0,
             "drib_bonus": drib["bonus"] if drib else 0,
+            "cross_lam": S.cross_rate_per_90(p, cross) if cross else 0.0,
+            "cross_per": cross["per"] if cross else 0,
             "obox_lam": S.obox_attempts_per_90(p, obox) * atk if obox else 0.0,
         })
         if sub_factor != 1:
@@ -511,6 +514,8 @@ def simulate(pool, trials, seed=7, obox=None):
                 if pl.get("drib_lam"):
                     d = _neg_binomial(rng, pl["drib_lam"], S.DRIBBLE_NB_SIZE)
                     pts += d * pl["drib_per"] + (pl["drib_bonus"] if d >= 3 else 0)
+                if pl.get("cross_lam"):
+                    pts += _neg_binomial(rng, pl["cross_lam"], S.CROSS_NB_SIZE) * pl["cross_per"]
                 if obox and pl.get("obox_lam"):
                     for _ in range(_poisson(rng, pl["obox_lam"])):
                         u = rng.random()
